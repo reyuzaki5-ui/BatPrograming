@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Courses - BatCode Academy</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+
+    <style>
+        /* ===== COURSES PAGE SPECIFIC STYLES ===== */
+        .monthly-banner {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 215, 0, 0.05));
+            border: 2px solid var(--yellow);
+            padding: 20px 30px;
+            text-align: center;
+            margin: 30px auto;
+            max-width: 700px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+
+        .monthly-banner-icon { font-size: 2rem; }
+        .monthly-banner-text { font-size: 1.1rem; color: var(--white); }
+        .monthly-banner-text strong { color: var(--yellow); }
+
+        /* Course Tabs */
+        .course-selector {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 60px;
+            padding: 0 20px;
+        }
+
+        .course-tab {
+            padding: 14px 28px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            color: var(--gray-light);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+        }
+
+        .course-tab:hover { border-color: var(--yellow); color: var(--yellow); }
+        .course-tab.active {
+            background: var(--yellow);
+            border-color: var(--yellow);
+            color: var(--black);
+        }
+        .course-tab .tab-icon { font-size: 1.3rem; }
+
+        /* Course Detail Section */
+        .course-detail-section {
+            padding: 40px 0 100px;
+            background: var(--dark);
+            display: none;
+        }
+        .course-detail-section.active { display: block; }
+
+        .course-header { text-align: center; margin-bottom: 50px; }
+        .course-header-icon { font-size: 5rem; margin-bottom: 20px; filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.5)); }
+        .course-header-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--yellow);
+            margin-bottom: 15px;
+        }
+        .course-header-desc { color: var(--gray-light); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+
+        /* Modules Grid */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .module-card {
+            background: linear-gradient(145deg, var(--dark-gray), var(--gray));
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+            clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+        }
+
+        .module-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--yellow), var(--yellow-dark));
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .module-card:hover::before { transform: scaleX(1); }
+        .module-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(255, 215, 0, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 215, 0, 0.1);
+        }
+
+        .module-icon { font-size: 3rem; margin-bottom: 15px; }
+        .module-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 10px;
+        }
+        .module-desc { color: var(--gray-light); font-size: 0.95rem; margin-bottom: 20px; line-height: 1.6; }
+
+        .module-topics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+        .module-topic {
+            padding: 4px 10px;
+            background: rgba(255, 215, 0, 0.1);
+            font-size: 0.75rem;
+            color: var(--gray-light);
+        }
+
+        .module-price { display: flex; align-items: baseline; gap: 8px; margin-bottom: 20px; }
+        .price-amount {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--yellow);
+            text-shadow: var(--glow);
+        }
+        .price-period { font-size: 0.9rem; color: var(--gray-light); }
+
+        /* Coming Soon Section */
+        .coming-soon-section { padding: 80px 0; background: var(--black); }
+        .coming-soon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .coming-soon-card {
+            background: linear-gradient(145deg, rgba(20, 20, 20, 0.5), rgba(10, 10, 10, 0.5));
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            text-align: center;
+            opacity: 0.6;
+        }
+        .coming-soon-icon { font-size: 3rem; margin-bottom: 15px; filter: grayscale(50%); }
+        .coming-soon-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            color: var(--gray-light);
+            margin-bottom: 10px;
+        }
+        .coming-soon-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            font-size: 0.75rem;
+            color: var(--gray-light);
+        }
+
+        /* Payment Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+
+        .payment-modal {
+            background: linear-gradient(145deg, var(--dark-gray), #0d0d0d);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+            clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+        }
+        .modal-overlay.active .payment-modal { transform: scale(1); }
+
+        .modal-close {
+            position: absolute;
+            top: 20px; right: 20px;
+            width: 40px; height: 40px;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--white);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+        }
+        .modal-close:hover { background: var(--yellow); color: var(--black); }
+
+        .modal-header { text-align: center; margin-bottom: 25px; }
+        .modal-icon { font-size: 3.5rem; margin-bottom: 10px; }
+        .modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 5px;
+        }
+        .modal-module-name { color: var(--yellow); font-size: 1rem; }
+
+        .modal-price { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin: 20px 0; }
+        .modal-price-amount {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--yellow);
+            text-shadow: var(--glow);
+        }
+        .modal-price-period { font-size: 1rem; color: var(--gray-light); }
+
+        .subscription-info {
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .subscription-info p { color: var(--gray-light); font-size: 0.9rem; margin: 0; }
+        .subscription-info strong { color: var(--yellow); }
+
+        /* bKash Payment Box */
+        .bkash-box {
+            background: linear-gradient(135deg, rgba(226, 19, 110, 0.2), rgba(226, 19, 110, 0.05));
+            border: 2px solid #E2136E;
+            padding: 25px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .bkash-logo { font-size: 2.5rem; margin-bottom: 10px; }
+        .bkash-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            color: #E2136E;
+            margin-bottom: 15px;
+        }
+        .bkash-number {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--white);
+            background: rgba(0, 0, 0, 0.3);
+            padding: 12px 20px;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .copy-btn {
+            background: #E2136E;
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: var(--transition);
+        }
+        .copy-btn:hover { background: #c4105d; transform: scale(1.05); }
+
+        .bkash-instructions { font-size: 0.85rem; color: var(--gray-light); line-height: 1.8; text-align: left; }
+        .bkash-instructions ol { margin-left: 20px; }
+        .bkash-instructions li { margin-bottom: 6px; }
+        .bkash-instructions strong { color: #E2136E; }
+
+        /* Reference Code Box */
+        .reference-box {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 215, 0, 0.05));
+            border: 2px solid var(--yellow);
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .reference-label { font-size: 0.85rem; color: var(--gray-light); margin-bottom: 8px; }
+        .reference-code {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--yellow);
+            letter-spacing: 3px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 12px 20px;
+            display: inline-block;
+            animation: pulse-glow 2s infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(255, 215, 0, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.8); }
+        }
+        .reference-note { font-size: 0.8rem; color: var(--gray-light); margin-top: 10px; }
+
+        /* Form Styles */
+        .payment-form { display: flex; flex-direction: column; gap: 15px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-label { font-size: 0.85rem; color: var(--gray-light); font-weight: 500; }
+
+        .secure-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px;
+            background: rgba(255, 165, 0, 0.1);
+            color: #ffa500;
+            font-size: 0.85rem;
+            margin-top: 10px;
+        }
+
+        /* Admin Panel */
+        .admin-panel {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--black);
+            z-index: 3000;
+            display: none;
+            overflow-y: auto;
+        }
+        .admin-panel.active { display: block; }
+
+        .admin-header {
+            background: linear-gradient(135deg, var(--dark), var(--black));
+            padding: 20px;
+            border-bottom: 2px solid var(--yellow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .admin-title { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; color: var(--yellow); }
+        .admin-content { padding: 30px; max-width: 1200px; margin: 0 auto; }
+
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .admin-stat {
+            background: linear-gradient(145deg, var(--dark-gray), var(--gray));
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            padding: 25px;
+            text-align: center;
+        }
+        .admin-stat-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--yellow);
+        }
+        .admin-stat-label { color: var(--gray-light); font-size: 0.85rem; margin-top: 5px; }
+
+        .pending-list { display: flex; flex-direction: column; gap: 20px; }
+        .pending-card {
+            background: linear-gradient(145deg, var(--dark-gray), var(--gray));
+            border: 1px solid rgba(255, 165, 0, 0.3);
+            padding: 25px;
+        }
+        .pending-card.approved { border-color: rgba(0, 255, 0, 0.3); }
+
+        .pending-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .pending-info h3 { font-family: 'Orbitron', sans-serif; color: var(--white); margin-bottom: 5px; font-size: 1rem; }
+        .pending-info p { color: var(--gray-light); font-size: 0.85rem; }
+
+        .pending-status { padding: 6px 14px; font-size: 0.75rem; font-weight: 600; }
+        .pending-status.waiting { background: rgba(255, 165, 0, 0.2); color: #ffa500; }
+        .pending-status.approved { background: rgba(0, 255, 0, 0.2); color: #00ff00; }
+
+        .pending-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .pending-detail { background: rgba(0, 0, 0, 0.3); padding: 10px; }
+        .pending-detail-label { font-size: 0.7rem; color: var(--gray-light); margin-bottom: 4px; }
+        .pending-detail-value { font-weight: 600; color: var(--white); word-break: break-all; font-size: 0.9rem; }
+
+        .pending-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-approve { background: linear-gradient(135deg, #00ff00, #00cc00); color: var(--black); }
+        .btn-reject { background: linear-gradient(135deg, #ff4444, #cc0000); color: var(--white); }
+
+        .no-pending { text-align: center; padding: 60px 20px; color: var(--gray-light); }
+        .no-pending-icon { font-size: 4rem; margin-bottom: 20px; }
+
+        .admin-trigger { cursor: pointer; user-select: none; }
+
+        /* Success Animation */
+        .success-checkmark {
+            width: 80px; height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #ffa500, #cc8400);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            animation: popIn 0.5s ease;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        @media (max-width: 768px) {
+            .course-tab { padding: 10px 16px; font-size: 0.75rem; }
+            .course-tab .tab-icon { font-size: 1.1rem; }
+            .bkash-number { font-size: 1.3rem; }
+            .modules-grid { grid-template-columns: 1fr; }
+            .payment-modal { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Scan Line Effect -->
+    <div class="scan-line"></div>
+    
+    <!-- Flying Bats Container -->
+    <div id="flyingBatsContainer" class="flying-bats-container"></div>
+    
+    <!-- Ambient Bats -->
+    <div id="ambientBats" class="ambient-bats"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">
+                <img src="images/logo.png" alt="BatCode Academy">
+                <span class="logo-text">BATCODE</span>
+            </a>
+            
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="courses.html" class="nav-link active">Courses</a></li>
+                <li><a href="about.html" class="nav-link">About</a></li>
+                <li><a href="contact.html" class="nav-link">Contact</a></li>
+            </ul>
+            
+            <div class="nav-actions">
+                <a href="courses.html" class="btn btn-primary btn-sm">Get Started</a>
+            </div>
+            
+            <button class="menu-toggle" aria-label="Toggle Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <h1 class="fade-up">Our Courses</h1>
+            <p class="fade-up">Choose your learning path. Pay monthly, cancel anytime! 🦇</p>
+            
+            <!-- Monthly Notice -->
+            <div class="monthly-banner fade-up">
+                <span class="monthly-banner-icon">📅</span>
+                <span class="monthly-banner-text"><strong>Monthly Subscription</strong> - Pay every month to continue. Cancel anytime!</span>
+            </div>
+            
+            <!-- Course Selector Tabs -->
+            <div class="course-selector fade-up">
+                <button class="course-tab active" data-course="web-development">
+                    <span class="tab-icon">💻</span>
+                    <span>Web Dev</span>
+                </button>
+                <button class="course-tab" data-course="advanced-web">
+                    <span class="tab-icon">⚛️</span>
+                    <span>Advanced Web</span>
+                </button>
+                <button class="course-tab" data-course="cyber-security">
+                    <span class="tab-icon">🔐</span>
+                    <span>Cyber Security</span>
+                </button>
+                <button class="course-tab" data-course="robotics-iot">
+                    <span class="tab-icon">🤖</span>
+                    <span>Robotics & IoT</span>
+                </button>
+                <button class="course-tab" data-course="programming">
+                    <span class="tab-icon">🐍</span>
+                    <span>Programming</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Web Development Basics -->
+    <section class="course-detail-section active" id="web-development">
+        <div class="container">
+            <div class="course-header">
+                <div class="course-header-icon">💻</div>
+                <h2 class="course-header-title">Web Development Basics</h2>
+                <p class="course-header-desc">Start your web development journey with the fundamentals. Learn to build beautiful, responsive websites!</p>
+            </div>
+            
+            <div class="modules-grid">
+                <!-- HTML + CSS -->
+                <div class="module-card fade-up" data-module="html-css" data-price="2000" data-name="HTML + CSS" data-icon="🎨">
+                    <div class="module-icon">🎨</div>
+                    <h3 class="module-title">HTML + CSS</h3>
+                    <p class="module-desc">Learn the building blocks of the web. Create beautiful, responsive websites from scratch.</p>
+                    <div class="module-topics">
+                        <span class="module-topic">HTML5</span>
+                        <span class="module-topic">CSS3</span>
+                        <span class="module-topic">Flexbox</span>
+                        <span class="module-topic">Grid</span>
+                        <span class="module-topic">Responsive</span>
+                    </div>
+                    <div class="module-price">
+                        <span class="price-amount">৳2,000</span>
+                        <span class="price-period">/ month</span>
+                    </div>
+                    <button class="btn btn-primary enroll-btn" style="width: 100%;">🦇 Subscribe Now</button>
+                </div>
+                
+                <!-- JavaScript -->
+                <div class="module-card fade-up" data-module="javascript" data-price="2500" data-name="JavaScript" data-icon="⚡">
+                    <div class="module-icon">⚡</div>
+                    <h3 class="module-title">JavaScript</h3>
+                    <p class="module-desc">Master the language of the web. Add interactivity and dynamic features to your websites.</p>
+                    <div class="module-topics">
+                        <span class="module-topic">ES6+</span>
+                        <span class="module-topic">DOM</span>
+                        <span class="module-topic">Events</span>
+                        <span class="module-topic">APIs</span>
+                        <span class="module-topic">Async</span>
+                    </div>
+                    <div class="module-price">
+                        <span class="price-amount">৳2,500</span>
+                        <span class="price-period">/ month</span>
+                    </div>
+                    <button class="btn btn-primary enroll-btn" style="width: 100%;">🦇 Subscribe Now</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Advanced Web Development -->
+    <section class="course-detail-section" id="advanced-web">
+        <div class="container">
+            <div class="course-header">
+                <div class="course-header-icon">⚛️</div>
+                <h2 class="course-header-title">Advanced Web Development</h2>
+                <p class="course-header-desc">Take your skills to the next level with modern frameworks and backend development!</p>
+            </div>
+            
+            <div class="modules-grid">
+                <!-- React -->
+                <div class="module-card fade-up" data-module="react" data-price="3000" data-name="React" data-icon="⚛️">
+                    <div class="module-icon">⚛️</div>
+                    <h3 class="module-title">React</h3>
+                    <p class="module-desc">Build modern, component-based user interfaces with the most popular frontend framework.</p>
+                    <div class="module-topics">
+                        <span class="module-topic">Components</span>
+                        <span class="module-topic">Hooks</span>
+                        <span class="module-topic">State</span>
+                        <span class="module-topic">Router</span>
+                        <span class="module-topic">Redux</span>
+                    </div>
+                    <div class="module-price">
+                        <span class="price-amount">৳3,000</span>
+                        <span class="price-period">/ month</span>
+                    </div>
+                    <button class="btn btn-primary enroll-btn" style="width: 100%;">🦇 Subscribe Now</button>
+                </div>
+                
+                <!-- Node.js -->
+                <div class="module-card fade-up" data-module="nodejs" data-price="3000" data-name="Node.js" data-icon="🟢">
+                    <div class="module-icon">🟢</div>
+                    <h3 class="module-title">Node.js</h3>
+                    <p class="module-desc">Backend development with JavaScript. Build APIs, servers, and full-stack applications.</p>
+                    <div class="module-topics">
+                        <span class="module-topic">Express</span>
+                        <span class="module-topic">REST APIs</span>
+                        <span class="module-topic">Auth</span>
+                        <span class="module-topic">JWT</span>
+                        <span class="module-topic">Middleware</span>
+                    </div>
+                    <div class="module-price">
+                        <span class="price-amount">৳3,000</span>
+                        <span class="price-period">/ month</span>
+                    </div>
+                    <button class="btn btn-primary enroll-btn" style="width: 100%;">🦇 Subscribe Now</button>
+                </div>
+                
+                <!-- MongoDB -->
+                <div class="module-card fade-up" data-module="mongodb" data-price="2000" data-name="MongoDB" data-icon="🍃">
+                    <div class="module-icon">🍃</div>
+                    <h3 class="module-title">MongoDB</h3>
+                    <p class="module-desc">NoSQL database for modern applications. Learn to store and manage data efficiently.</p>
+                    <div class="module-topics">
+                        <span class="module-topic">CRUD</span>
+                        <span class="module-topic">Mongoose</span>
+                        <span class="module-topic">Schemas</span>
+                        <span class="module-topic">Queries</span>
+                        <span class="module-topic">Atlas</span>
+                    </div>
+                    <div class="module-price">
+                        <span class="price-amount">৳2,000</span>
+                        <span class="price-period">/ month</span>
+                    </div>
+                    <button class="btn btn-primary enroll-btn" style="width: 100%;">🦇 Subscribe Now</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cyber Security -->
+    <section class="course-detail-section" id="cyber-security">
+        <div class="container">
+            <div class="course-header">
+                <div class="course-header-icon">🔐</div>
+                <h2 class="course-header-title">Cyber Security</h2>
+                <p class="course-header-desc">Become a digital guardian. Learn ethical hacking and security fundamentals!</p>
+            </div>
+            
+            <div class="modules-grid">
+                <!-- Ethical Hacking & Kali Linux -->
+                <div class="module-card fade-up" data-module="ethical-hacking" data-price="2000" data-name="Ethical Hacking & Kali Linux" data-icon="💀">
+                    <div class="module-icon">💀</div>
+                    <h3 class="module-title">Ethical Hacking & Kali Linux</h3>
+                    <p class="module-desc">Learn penetration testing, vulnerability assessment, and security tools with Kali Linux.</p>
+                    <div class="module-topics">
+                        <span class="module-topic">Kali Linux</span>
+                        <span class="module-topic">Nmap</span>
+                        <span class="module-topic">Metasploit</span>
+                        <span class="module-topic">Burp Suite</span>
+                        <span class="module-topic">Wireshark</span>
+                    </div>
+                    <div class="module-price">
+                        <span class="price-amount">৳2,000</span>
+                        <span class="price-period">/ month</span>
+                    </div>
+                    <button class="btn btn-primary enroll-btn" style="width: 100%;">🦇 Subscribe Now</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Robotics & IoT -->
+    <section class="course-detail-section" id="robotics-iot">
+        <div class="container">
+            <div class="course-header">
+                <div class="course-header-icon">🤖</div>
+                <h2 class="course-header-title">Robotics & IoT</h2>
+                <p class="course-header-desc">Build amazing hardware projects! Learn Arduino and create your own robots and IoT devices.</p>
+            </div>
+            
+            <div class="modules-grid">
+                <!-- Arduino Firmware + Projects -->
+                <div class="module-card fade-up" data-module="arduino" data-price="2500" data-name="Arduino Firmware + Building Projects" data-icon="🔌">
+                    <div class="module-icon">🔌</div>
+                    <h3 class="module-title">Arduino Firmware + Building Projects</h3>
+                    <p class="module-desc">Master Arduino programming and build exciting real-world projects from scratch!</p>
+                    <div class="module-topics">
+                        <span class="module-topic">Arduino IDE</span>
+                        <span class="module-topic">Sensors</span>
+                        <span class="module-topic">Motors</span>
+                        <span class="module-topic">LEDs</span>
+                        <span class="module-topic">Projects</span>
+                    </div>
+                    <div class="module-price">
+                        <span class="price-amount">৳2,500</span>
+                        <span class="price-period">/ month</span>
+                    </div>
+                    <button class="btn btn-primary enroll-btn" style="width: 100%;">🦇 Subscribe Now</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Programming Languages -->
+    <section class="course-detail-section" id="programming">
+        <div class="container">
+            <div class="course-header">
+                <div class="course-header-icon">💻</div>
+                <h2 class="course-header-title">Programming Languages</h2>
+                <p class="course-header-desc">Master the most in-demand programming languages used in industry!</p>
+            </div>
+            
+            <div class="modules-grid">
+                <!-- Python -->
+                <div class="module-card fade-up" data-module="python" data-price="2000" data-name="Python" data-icon="🐍">
+                    <div class="module-icon">🐍</div>
+                    <h3 class="module-title">Python</h3>
+                    <p class="module-desc">The most versatile programming language. Perfect for beginners and used in AI, automation, web development & more!</p>
+                    <div class="module-topics">
+                        <span class="module-topic">Basics</span>
+                        <span class="module-topic">OOP</span>
+                        <span class="module-topic">File Handling</span>
+                        <span class="module-topic">Libraries</span>
+                        <span class="module-topic">Projects</span>
+                    </div>
+                    <div class="module-price">
+                        <span class="price-amount">৳2,000</span>
+                        <span class="price-period">/ month</span>
+                    </div>
+                    <button class="btn btn-primary enroll-btn" style="width: 100%;">🦇 Subscribe Now</button>
+                </div>
+                
+                <!-- Java -->
+                <div class="module-card fade-up" data-module="java" data-price="2000" data-name="Java" data-icon="☕">
+                    <div class="module-icon">☕</div>
+                    <h3 class="module-title">Java</h3>
+                    <p class="module-desc">The enterprise powerhouse. Build Android apps, web applications, and large-scale systems with Java!</p>
+                    <div class="module-topics">
+                        <span class="module-topic">Core Java</span>
+                        <span class="module-topic">OOP</span>
+                        <span class="module-topic">Collections</span>
+                        <span class="module-topic">Multithreading</span>
+                        <span class="module-topic">Projects</span>
+                    </div>
+                    <div class="module-price">
+                        <span class="price-amount">৳2,000</span>
+                        <span class="price-period">/ month</span>
+                    </div>
+                    <button class="btn btn-primary enroll-btn" style="width: 100%;">🦇 Subscribe Now</button>
+                </div>
+                
+                <!-- C++ -->
+                <div class="module-card fade-up" data-module="cpp" data-price="2000" data-name="C++" data-icon="⚙️">
+                    <div class="module-icon">⚙️</div>
+                    <h3 class="module-title">C++</h3>
+                    <p class="module-desc">The performance king. Master systems programming, game development, and competitive programming!</p>
+                    <div class="module-topics">
+                        <span class="module-topic">Syntax</span>
+                        <span class="module-topic">Pointers</span>
+                        <span class="module-topic">OOP</span>
+                        <span class="module-topic">STL</span>
+                        <span class="module-topic">DSA</span>
+                    </div>
+                    <div class="module-price">
+                        <span class="price-amount">৳2,000</span>
+                        <span class="price-period">/ month</span>
+                    </div>
+                    <button class="btn btn-primary enroll-btn" style="width: 100%;">🦇 Subscribe Now</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Coming Soon Section -->
+    <section class="coming-soon-section">
+        <div class="container">
+            <div style="text-align: center;">
+                <span class="section-tag">🚀 Coming Soon</span>
+                <h2 class="section-title" style="color: var(--gray-light);">More Courses on the Way</h2>
+                <p style="color: var(--gray-light);">Stay tuned for these exciting new courses!</p>
+            </div>
+            
+            <div class="coming-soon-grid">
+                <div class="coming-soon-card">
+                    <div class="coming-soon-icon">📱</div>
+                    <h3 class="coming-soon-title">Mobile Development</h3>
+                    <span class="coming-soon-badge">Coming Soon</span>
+                </div>
+                
+                <div class="coming-soon-card">
+                    <div class="coming-soon-icon">🎮</div>
+                    <h3 class="coming-soon-title">Game Development</h3>
+                    <span class="coming-soon-badge">Coming Soon</span>
+                </div>
+                
+                <div class="coming-soon-card">
+                    <div class="coming-soon-icon">🤖</div>
+                    <h3 class="coming-soon-title">AI & Machine Learning</h3>
+                    <span class="coming-soon-badge">Coming Soon</span>
+                </div>
+                
+                <div class="coming-soon-card">
+                    <div class="coming-soon-icon">☁️</div>
+                    <h3 class="coming-soon-title">Cloud & DevOps</h3>
+                    <span class="coming-soon-badge">Coming Soon</span>
+                </div>
+
+                <div class="coming-soon-card">
+                    <div class="coming-soon-icon">⛓️</div>
+                    <h3 class="coming-soon-title">Blockchain & Web3</h3>
+                    <span class="coming-soon-badge">Coming Soon</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Payment Modal -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="payment-modal" id="paymentModalContent">
+            <button class="modal-close" onclick="closePaymentModal()">&times;</button>
+            
+            <div class="modal-header">
+                <div class="modal-icon" id="modalIcon">💻</div>
+                <h2 class="modal-title">Monthly Subscription</h2>
+                <p class="modal-module-name" id="modalModuleName">HTML + CSS</p>
+            </div>
+            
+            <div class="modal-price">
+                <span class="modal-price-amount" id="modalPrice">৳2,000</span>
+                <span class="modal-price-period">/ month</span>
+            </div>
+
+            <!-- Subscription Info -->
+            <div class="subscription-info">
+                <p>📅 <strong>Monthly subscription</strong> - Pay every month to continue learning. You can cancel anytime!</p>
+            </div>
+            
+            <!-- bKash Payment Box -->
+            <div class="bkash-box">
+                <div class="bkash-logo">📱</div>
+                <h3 class="bkash-title">Pay with bKash</h3>
+                <div class="bkash-number">
+                    <span>01911810996</span>
+                    <button class="copy-btn" onclick="copyBkashNumber()">📋 Copy</button>
+                </div>
+                <div class="bkash-instructions">
+                    <ol>
+                        <li>Open your <strong>bKash app</strong> or dial <strong>*247#</strong></li>
+                        <li>Select <strong>"Send Money"</strong></li>
+                        <li>Enter: <strong>01911810996</strong></li>
+                        <li>Enter the exact amount shown above</li>
+                        <li>Add the <strong>Reference Code</strong> in the reference field</li>
+                        <li>Complete payment & note your <strong>Transaction ID</strong></li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Reference Code -->
+            <div class="reference-box">
+                <div class="reference-label">Your Reference Code (Use in bKash)</div>
+                <div class="reference-code" id="referenceCode">BAT-XXXXXX</div>
+                <div class="reference-note">⚠️ This code is required for payment verification</div>
+            </div>
+            
+            <form class="payment-form" id="paymentForm" onsubmit="handleBkashPayment(event)">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-input" id="customerName" placeholder="Enter your full name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-input" id="customerEmail" placeholder="your@email.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Phone Number (bKash)</label>
+                    <input type="tel" class="form-input" id="customerPhone" placeholder="01XXXXXXXXX" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">bKash Transaction ID</label>
+                    <input type="text" class="form-input" id="transactionId" placeholder="e.g. 8N7A2K3B4X" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Reference Code</label>
+                    <input type="text" class="form-input" id="referenceInput" readonly>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; background: #E2136E;">
+                    ✓ Submit for Verification
+                </button>
+                
+                <div class="secure-badge">
+                    ⏳ Payment will be verified within 24 hours
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-header">
+            <h1 class="admin-title">🦇 BatCode Admin Panel</h1>
+            <button class="btn btn-outline btn-sm" onclick="closeAdminPanel()">✕ Close</button>
+        </div>
+        <div class="admin-content">
+            <div class="admin-stats">
+                <div class="admin-stat">
+                    <div class="admin-stat-number" id="totalPending">0</div>
+                    <div class="admin-stat-label">Pending</div>
+                </div>
+                <div class="admin-stat">
+                    <div class="admin-stat-number" id="totalApproved">0</div>
+                    <div class="admin-stat-label">Approved</div>
+                </div>
+                <div class="admin-stat">
+                    <div class="admin-stat-number" id="totalRevenue">৳0</div>
+                    <div class="admin-stat-label">Monthly Revenue</div>
+                </div>
+            </div>
+
+            <h2 style="color: var(--yellow); margin-bottom: 20px; font-family: 'Orbitron', sans-serif;">All Subscriptions</h2>
+            <div class="pending-list" id="pendingList"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="index.html" class="logo">
+                        <img src="images/logo.png" alt="BatCode Academy" style="height: 45px;">
+                        <span class="logo-text">BATCODE</span>
+                    </a>
+                    <p>Master the art of coding with affordable monthly subscription courses.</p>
+                </div>
+                
+                <div>
+                    <h4 class="footer-title">Courses</h4>
+                    <ul class="footer-links">
+                        <li><a href="courses.html?course=web-development">Web Development</a></li>
+                        <li><a href="courses.html?course=advanced-web">Advanced Web Dev</a></li>
+                        <li><a href="courses.html?course=cyber-security">Cyber Security</a></li>
+                        <li><a href="courses.html?course=robotics-iot">Robotics & IoT</a></li>
+                        <li><a href="courses.html?course=programming">Programming</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="footer-title">Company</h4>
+                    <ul class="footer-links">
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="pricing.html">Pricing</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="footer-title">Connect</h4>
+                    <div class="social-links">
+                        <a href="#" class="social-link">𝕏</a>
+                        <a href="#" class="social-link">in</a>
+                        <a href="#" class="social-link">YT</a>
+                        <a href="#" class="social-link">GH</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>© 2024 <span class="admin-trigger" id="adminTrigger">BatCode Academy</span>. All rights reserved. 🦇</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Main JavaScript -->
+    <script src="main.js"></script>
+
+<!-- Main JavaScript -->
+<script src="main.js"></script>
+
+<!-- Firebase SDK -->
+<script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+    import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+    import { getFirestore } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+    // 🔥 REPLACE WITH YOUR FIREBASE CONFIG
+    const firebaseConfig = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_AUTH_DOMAIN",
+        projectId: "YOUR_PROJECT_ID",
+        storageBucket: "YOUR_STORAGE_BUCKET",
+        messagingSenderId: "YOUR_SENDER_ID",
+        appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    window.firebaseAuth = auth;
+    window.firebaseDB = db;
+    window.currentUser = null;
+
+    // Check auth state
+    onAuthStateChanged(auth, (user) => {
+        window.currentUser = user;
+        updateNavbar(user);
+    });
+
+    // Update navbar
+    function updateNavbar(user) {
+        const navActions = document.querySelector('.nav-actions');
+        
+        if (user) {
+            const initial = user.email.charAt(0).toUpperCase();
+            navActions.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div style="width: 40px; height: 40px; background: var(--yellow); color: var(--black); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.2rem; clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);">${initial}</div>
+                    <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+                </div>
+            `;
+        } else {
+            navActions.innerHTML = `
+                <a href="login.html" class="btn btn-primary btn-sm">Login</a>
+            `;
+        }
+    }
+
+    // Logout
+    window.logout = async function() {
+        try {
+            await signOut(auth);
+            window.location.href = 'index.html';
+        } catch (err) {
+            alert('Logout failed');
+        }
+    };
+</script>
+
+<!-- Courses Page JavaScript -->
+<script>
+    // ===== GLOBAL VARIABLES =====
+    let currentModule = null;
+    let currentPrice = null;
+    let currentReferenceCode = null;
+    let adminClickCount = 0;
+
+    // ===== INITIALIZATION =====
+    document.addEventListener('DOMContentLoaded', function() {
+        initCourseTabs();
+        initEnrollButtons();
+        initAdminTrigger();
+        checkUrlParams();
+    });
+
+    // ===== CHECK URL PARAMS =====
+    function checkUrlParams() {
+        const params = new URLSearchParams(window.location.search);
+        const course = params.get('course');
+        if (course) {
+            const tab = document.querySelector(`[data-course="${course}"]`);
+            if (tab) {
+                tab.click();
+            }
+        }
+    }
+
+    // ===== GENERATE REFERENCE CODE =====
+    function generateReferenceCode() {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        let code = 'BAT-';
+        for (let i = 0; i < 6; i++) {
+            code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return code;
+    }
+
+    // ===== COURSE TABS =====
+    function initCourseTabs() {
+        const tabs = document.querySelectorAll('.course-tab');
+        const sections = document.querySelectorAll('.course-detail-section');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const courseId = tab.dataset.course;
+                
+                // Update active tab
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Show corresponding section
+                sections.forEach(section => {
+                    section.classList.remove('active');
+                    if (section.id === courseId) {
+                        section.classList.add('active');
+                        // Re-trigger animations
+                        section.querySelectorAll('.fade-up').forEach(el => {
+                            el.classList.remove('visible');
+                            setTimeout(() => el.classList.add('visible'), 100);
+                        });
+                    }
+                });
+                
+                // Smooth scroll to section
+                document.querySelector('.course-detail-section.active').scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            });
+        });
+    }
+
+    // ===== ENROLL BUTTONS (WITH LOGIN CHECK) =====
+    function initEnrollButtons() {
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('enroll-btn')) {
+                // ✅ CHECK IF USER IS LOGGED IN
+                if (!window.currentUser) {
+                    showLoginRequiredModal();
+                    return;
+                }
+
+                const card = e.target.closest('.module-card');
+                const moduleName = card.dataset.name;
+                const modulePrice = card.dataset.price;
+                const moduleIcon = card.dataset.icon;
+                
+                openPaymentModal(moduleName, modulePrice, moduleIcon);
+            }
+        });
+    }
+
+    // ===== LOGIN REQUIRED MODAL =====
+    function showLoginRequiredModal() {
+        const modal = document.getElementById('paymentModal');
+        const modalContent = document.getElementById('paymentModalContent');
+        
+        // Store original content to restore later
+        if (!modal.dataset.originalContent) {
+            modal.dataset.originalContent = modalContent.innerHTML;
+        }
+        
+        modalContent.innerHTML = `
+            <div style="text-align: center; padding: 60px 40px;">
+                <div style="width: 100px; height: 100px; margin: 0 auto 30px; background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 215, 0, 0.05)); border: 2px solid var(--yellow); display: flex; align-items: center; justify-content: center; font-size: 3rem; clip-path: polygon(30px 0, 100% 0, 100% calc(100% - 30px), calc(100% - 30px) 100%, 0 100%, 0 30px);">
+                    🔐
+                </div>
+                <h2 style="font-family: 'Orbitron', sans-serif; font-size: 1.8rem; color: var(--yellow); margin-bottom: 15px;">
+                    Login Required
+                </h2>
+                <p style="color: var(--gray-light); font-size: 1.1rem; margin-bottom: 40px; line-height: 1.8;">
+                    You need to create an account or login<br>to subscribe to our courses
+                </p>
+                <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                    <a href="login.html?redirect=${encodeURIComponent(window.location.href)}" class="btn btn-primary btn-lg">
+                        🦇 Login / Sign Up
+                    </a>
+                    <button class="btn btn-outline btn-lg" onclick="closePaymentModal()">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    // ===== COPY BKASH NUMBER =====
+    function copyBkashNumber() {
+        navigator.clipboard.writeText('01911810996').then(() => {
+            const btn = document.querySelector('.copy-btn');
+            btn.textContent = '✓ Copied!';
+            setTimeout(() => {
+                btn.textContent = '📋 Copy';
+            }, 2000);
+        });
+    }
+
+    // ===== PAYMENT MODAL =====
+    function openPaymentModal(moduleName, price, icon) {
+        const modal = document.getElementById('paymentModal');
+        const modalContent = document.getElementById('paymentModalContent');
+        
+        // Restore original modal content if it was changed
+        if (modal.dataset.originalContent) {
+            modalContent.innerHTML = modal.dataset.originalContent;
+        }
+        
+        const modalModuleName = document.getElementById('modalModuleName');
+        const modalPrice = document.getElementById('modalPrice');
+        const modalIcon = document.getElementById('modalIcon');
+        const referenceCodeEl = document.getElementById('referenceCode');
+        const referenceInput = document.getElementById('referenceInput');
+        
+        // Generate new reference code
+        currentReferenceCode = generateReferenceCode();
+        currentModule = moduleName;
+        currentPrice = price;
+        
+        modalModuleName.textContent = moduleName;
+        modalPrice.textContent = '৳' + parseInt(price).toLocaleString();
+        modalIcon.textContent = icon;
+        referenceCodeEl.textContent = currentReferenceCode;
+        referenceInput.value = currentReferenceCode;
+        
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closePaymentModal() {
+        const modal = document.getElementById('paymentModal');
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+        
+        // Reset form
+        const form = document.getElementById('paymentForm');
+        if (form) {
+            form.reset();
+            const referenceInput = document.getElementById('referenceInput');
+            if (referenceInput) {
+                referenceInput.value = currentReferenceCode;
+            }
+        }
+    }
+
+    // Close modal on overlay click
+    document.getElementById('paymentModal').addEventListener('click', (e) => {
+        if (e.target.id === 'paymentModal') {
+            closePaymentModal();
+        }
+    });
+
+    // Close on Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closePaymentModal();
+            closeAdminPanel();
+        }
+    });
+
+    // ===== HANDLE BKASH PAYMENT =====
+    function handleBkashPayment(event) {
+        event.preventDefault();
+        
+        const form = event.target;
+        const btn = form.querySelector('button[type="submit"]');
+        
+        // Get form data
+        const paymentData = {
+            id: Date.now(),
+            name: document.getElementById('customerName').value,
+            email: document.getElementById('customerEmail').value,
+            phone: document.getElementById('customerPhone').value,
+            transactionId: document.getElementById('transactionId').value,
+            referenceCode: currentReferenceCode,
+            module: currentModule,
+            amount: currentPrice,
+            status: 'pending',
+            type: 'monthly',
+            submittedAt: new Date().toISOString()
+        };
+        
+        // Show loading
+        btn.innerHTML = '⏳ Submitting...';
+        btn.disabled = true;
+        
+        setTimeout(() => {
+            // Save to localStorage
+            savePayment(paymentData);
+            
+            // Show success
+            const modalContent = document.getElementById('paymentModalContent');
+            modalContent.innerHTML = `
+                <div style="text-align: center; padding: 40px 20px;">
+                    <div class="success-checkmark">⏳</div>
+                    <h2 style="font-family: 'Orbitron', sans-serif; font-size: 1.5rem; margin-bottom: 15px; color: #ffa500;">
+                        Subscription Submitted!
+                    </h2>
+                    <p style="color: #888; margin-bottom: 20px; line-height: 1.8;">
+                        Your monthly subscription is being verified. 🦇<br>
+                        We'll send a confirmation email to<br>
+                        <strong style="color: var(--yellow);">${paymentData.email}</strong>
+                    </p>
+                    <div style="background: rgba(255, 165, 0, 0.1); border: 1px solid rgba(255, 165, 0, 0.3); padding: 20px; margin-bottom: 25px;">
+                        <div style="font-size: 0.85rem; color: #888; margin-bottom: 5px;">Your Reference Code</div>
+                        <div style="font-family: 'Orbitron', sans-serif; font-size: 1.3rem; color: var(--yellow);">${currentReferenceCode}</div>
+                    </div>
+                    <p style="color: #666; font-size: 0.9rem; margin-bottom: 25px;">
+                        ⏱️ Verification usually takes 1-24 hours
+                    </p>
+                    <button class="btn btn-primary" onclick="location.reload()">
+                        Continue Exploring
+                    </button>
+                </div>
+            `;
+        }, 1500);
+    }
+
+    // ===== SAVE PAYMENT =====
+    function savePayment(paymentData) {
+        let payments = JSON.parse(localStorage.getItem('batcode_payments') || '[]');
+        payments.push(paymentData);
+        localStorage.setItem('batcode_payments', JSON.stringify(payments));
+    }
+
+    // ===== ADMIN PANEL =====
+    function initAdminTrigger() {
+        const trigger = document.getElementById('adminTrigger');
+        let clickTimeout;
+        
+        trigger.addEventListener('click', () => {
+            adminClickCount++;
+            
+            clearTimeout(clickTimeout);
+            clickTimeout = setTimeout(() => {
+                adminClickCount = 0;
+            }, 2000);
+            
+            if (adminClickCount >= 5) {
+                openAdminPanel();
+                adminClickCount = 0;
+            }
+        });
+    }
+
+    function openAdminPanel() {
+        const panel = document.getElementById('adminPanel');
+        panel.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        loadPendingPayments();
+    }
+
+    function closeAdminPanel() {
+        const panel = document.getElementById('adminPanel');
+        panel.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    function loadPendingPayments() {
+        const payments = JSON.parse(localStorage.getItem('batcode_payments') || '[]');
+        const pendingList = document.getElementById('pendingList');
+        const pendingCount = payments.filter(p => p.status === 'pending').length;
+        const approvedCount = payments.filter(p => p.status === 'approved').length;
+        const totalRevenue = payments.filter(p => p.status === 'approved').reduce((sum, p) => sum + parseInt(p.amount), 0);
+        
+        document.getElementById('totalPending').textContent = pendingCount;
+        document.getElementById('totalApproved').textContent = approvedCount;
+        document.getElementById('totalRevenue').textContent = '৳' + totalRevenue.toLocaleString();
+        
+        if (payments.length === 0) {
+            pendingList.innerHTML = `
+                <div class="no-pending">
+                    <div class="no-pending-icon">🦇</div>
+                    <h3>No Subscriptions Yet</h3>
+                    <p>Payment requests will appear here</p>
+                </div>
+            `;
+            return;
+        }
+        
+        // Sort by date, newest first
+        payments.sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
+        
+        pendingList.innerHTML = payments.map(payment => `
+            <div class="pending-card ${payment.status === 'approved' ? 'approved' : ''}" id="payment-${payment.id}">
+                <div class="pending-header">
+                    <div class="pending-info">
+                        <h3>${payment.module}</h3>
+                        <p>${payment.name} • ${payment.email}</p>
+                    </div>
+                    <span class="pending-status ${payment.status === 'approved' ? 'approved' : 'waiting'}">
+                        ${payment.status === 'approved' ? '✓ Approved' : '⏳ Pending'}
+                    </span>
+                </div>
+                <div class="pending-details">
+                    <div class="pending-detail">
+                        <div class="pending-detail-label">Amount/Month</div>
+                        <div class="pending-detail-value">৳${parseInt(payment.amount).toLocaleString()}</div>
+                    </div>
+                    <div class="pending-detail">
+                        <div class="pending-detail-label">Transaction ID</div>
+                        <div class="pending-detail-value">${payment.transactionId}</div>
+                    </div>
+                    <div class="pending-detail">
+                        <div class="pending-detail-label">Reference</div>
+                        <div class="pending-detail-value">${payment.referenceCode}</div>
+                    </div>
+                    <div class="pending-detail">
+                        <div class="pending-detail-label">Phone</div>
+                        <div class="pending-detail-value">${payment.phone}</div>
+                    </div>
+                    <div class="pending-detail">
+                        <div class="pending-detail-label">Submitted</div>
+                        <div class="pending-detail-value">${new Date(payment.submittedAt).toLocaleString()}</div>
+                    </div>
+                </div>
+                ${payment.status === 'pending' ? `
+                    <div class="pending-actions">
+                        <button class="btn btn-approve btn-sm" onclick="approvePayment(${payment.id})">
+                            ✓ Approve
+                        </button>
+                        <button class="btn btn-reject btn-sm" onclick="rejectPayment(${payment.id})">
+                            ✕ Reject
+                        </button>
+                    </div>
+                ` : ''}
+            </div>
+        `).join('');
+    }
+
+    function approvePayment(id) {
+        let payments = JSON.parse(localStorage.getItem('batcode_payments') || '[]');
+        payments = payments.map(p => {
+            if (p.id === id) {
+                p.status = 'approved';
+                p.approvedAt = new Date().toISOString();
+            }
+            return p;
+        });
+        localStorage.setItem('batcode_payments', JSON.stringify(payments));
+        loadPendingPayments();
+        alert('✓ Subscription Approved! Student will receive access.');
+    }
+
+    function rejectPayment(id) {
+        if (!confirm('Are you sure you want to reject this subscription?')) return;
+        
+        let payments = JSON.parse(localStorage.getItem('batcode_payments') || '[]');
+        payments = payments.filter(p => p.id !== id);
+        localStorage.setItem('batcode_payments', JSON.stringify(payments));
+        loadPendingPayments();
+    }
+</script>
+</body>
+</html>
